@@ -394,6 +394,8 @@ This roadmap covers essential modules for Senior Frontend Engineer and Architect
 
 - Continuous Integration basics
 - Deployment pipelines
+- Environment configurations
+- Build and release strategies
 
 **Role Requirements:**
 
@@ -403,6 +405,422 @@ This roadmap covers essential modules for Senior Frontend Engineer and Architect
 - Automated testing in pipelines
 - Blue-green deployments
 - Rollback strategies
+
+#### Environment-Specific Deployment Process
+
+**Development Environment (Dev)**
+
+Purpose: Rapid iteration and feature development
+
+- **Characteristics:**
+
+  - Frequent deployments (multiple times per day)
+  - Connected to development databases
+  - Debug mode enabled
+  - Verbose logging
+  - Mock services for external APIs
+  - Hot Module Replacement (HMR)
+
+- **Deployment Process:**
+
+  - Automatic deployment on push to `develop` branch
+  - No manual approval required
+  - Fast build process (skip optimization)
+  - Source maps enabled
+  - No CDN caching
+
+- **Configuration:**
+
+  ```bash
+  NODE_ENV=development
+  API_URL=https://dev-api.example.com
+  ENABLE_DEBUG=true
+  LOG_LEVEL=debug
+  ENABLE_MOCKS=true
+  ```
+
+- **CI/CD Pipeline:**
+  - Trigger: Push to develop branch
+  - Steps: Install → Lint → Unit Tests → Build (dev) → Deploy to Dev Server
+  - Time: ~5-10 minutes
+
+**Staging Environment (Stage/QA)**
+
+Purpose: Pre-production testing and validation
+
+- **Characteristics:**
+
+  - Production-like environment
+  - Connected to staging database
+  - Similar performance to production
+  - Used for QA testing
+  - Integration testing with real APIs
+  - UAT (User Acceptance Testing)
+
+- **Deployment Process:**
+
+  - Automatic deployment on merge to `staging` or `release` branch
+  - Can have approval gates for major releases
+  - Full optimization build
+  - Minimal logging (warn/error only)
+  - CDN with short TTL
+
+- **Configuration:**
+
+  ```bash
+  NODE_ENV=production
+  API_URL=https://staging-api.example.com
+  ENABLE_DEBUG=false
+  LOG_LEVEL=warn
+  ENABLE_ANALYTICS=true
+  ENABLE_ERROR_TRACKING=true
+  ```
+
+- **CI/CD Pipeline:**
+  - Trigger: Merge to staging/release branch
+  - Steps: Install → Lint → Unit Tests → Integration Tests → E2E Tests → Build (prod) → Deploy to Staging → Smoke Tests
+  - Time: ~15-25 minutes
+
+**Production Environment (Prod)**
+
+Purpose: Live user-facing application
+
+- **Characteristics:**
+
+  - Highly optimized build
+  - Connected to production database
+  - Minimal logging (error only)
+  - CDN with aggressive caching
+  - Performance monitoring
+  - Error tracking and alerting
+  - High availability and redundancy
+
+- **Deployment Process:**
+
+  - Manual approval required (for critical apps)
+  - Deployment during low-traffic windows
+  - Gradual rollout (canary/blue-green)
+  - Health checks before full deployment
+  - Automatic rollback on failure
+
+- **Configuration:**
+
+  ```bash
+  NODE_ENV=production
+  API_URL=https://api.example.com
+  ENABLE_DEBUG=false
+  LOG_LEVEL=error
+  ENABLE_ANALYTICS=true
+  ENABLE_ERROR_TRACKING=true
+  CDN_URL=https://cdn.example.com
+  ```
+
+- **CI/CD Pipeline:**
+  - Trigger: Tag creation or merge to `main` branch
+  - Steps: Install → Full Test Suite → Security Scan → Build (prod optimized) → Manual Approval → Deploy (Canary) → Health Check → Full Deployment → Post-deployment Tests
+  - Time: ~30-45 minutes (including approval)
+
+#### Deployment Strategies
+
+**1. Rolling Deployment**
+
+- Deploy to servers one at a time
+- Zero downtime
+- Easy rollback
+- Best for: Most web applications
+
+**2. Blue-Green Deployment**
+
+- Maintain two identical environments
+- Switch traffic between them
+- Instant rollback
+- Best for: Critical applications requiring zero downtime
+
+**3. Canary Deployment**
+
+- Deploy to small subset of users first
+- Monitor metrics and errors
+- Gradually increase traffic
+- Best for: Large-scale applications, A/B testing
+
+**4. Feature Flags**
+
+- Deploy code without activating features
+- Toggle features for specific users/groups
+- Gradual rollout control
+- Best for: Experimental features, phased releases
+
+#### CI/CD Pipeline Components
+
+**Continuous Integration (CI)**
+
+```yaml
+# Example GitHub Actions workflow
+name: CI Pipeline
+
+on:
+  push:
+    branches: [develop, staging, main]
+  pull_request:
+    branches: [develop, staging, main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+```
+
+**Continuous Deployment (CD)**
+
+```yaml
+# Example deployment workflow
+name: CD Pipeline
+
+on:
+  push:
+    branches:
+      - develop # Auto-deploy to Dev
+      - staging # Auto-deploy to Staging
+    tags:
+      - "v*" # Deploy to Prod on version tags
+
+jobs:
+  deploy-dev:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy to Dev
+        run: npm run deploy:dev
+        env:
+          ENV: development
+
+  deploy-staging:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy to Staging
+        run: npm run deploy:staging
+        env:
+          ENV: staging
+
+  deploy-production:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://example.com
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy to Production
+        run: npm run deploy:prod
+        env:
+          ENV: production
+      - name: Notify team
+        run: npm run notify:deployment
+```
+
+#### Docker Configuration for Frontend
+
+**Development Dockerfile**
+
+```dockerfile
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+EXPOSE 3000
+CMD ["npm", "run", "dev"]
+```
+
+**Production Dockerfile**
+
+```dockerfile
+# Build stage
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/nginx.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+#### Environment Management Best Practices
+
+**1. Environment Variables**
+
+- Never commit secrets to repository
+- Use `.env` files locally (gitignored)
+- Use secret management in CI/CD (GitHub Secrets, AWS Secrets Manager)
+- Different variables per environment
+
+**2. Configuration Management**
+
+```javascript
+// config.js
+const config = {
+  development: {
+    apiUrl: "http://localhost:8000",
+    enableDebug: true,
+    logLevel: "debug",
+  },
+  staging: {
+    apiUrl: "https://staging-api.example.com",
+    enableDebug: false,
+    logLevel: "warn",
+  },
+  production: {
+    apiUrl: "https://api.example.com",
+    enableDebug: false,
+    logLevel: "error",
+  },
+};
+
+export default config[process.env.NODE_ENV || "development"];
+```
+
+**3. Feature Flags**
+
+```javascript
+// Feature flag configuration
+const featureFlags = {
+  development: {
+    newDashboard: true,
+    betaFeatures: true,
+  },
+  staging: {
+    newDashboard: true,
+    betaFeatures: false,
+  },
+  production: {
+    newDashboard: false, // Gradual rollout
+    betaFeatures: false,
+  },
+};
+```
+
+#### Monitoring & Observability
+
+**Development:**
+
+- Console logging
+- React DevTools
+- Redux DevTools
+
+**Staging:**
+
+- Error tracking (Sentry)
+- Performance monitoring
+- API request logging
+
+**Production:**
+
+- Real User Monitoring (RUM)
+- Error tracking with alerting
+- Performance metrics (Web Vitals)
+- Uptime monitoring
+- Log aggregation (DataDog, New Relic)
+- Custom dashboards
+
+#### Rollback Strategies
+
+**Immediate Rollback:**
+
+- Revert to previous Docker image
+- DNS switch (blue-green)
+- CDN cache invalidation
+
+**Feature Toggle Rollback:**
+
+- Disable feature flags
+- No redeployment needed
+- Instant user impact
+
+**Database Rollback:**
+
+- Backward-compatible migrations
+- Never delete columns immediately
+- Maintain data integrity
+
+#### Security in CI/CD
+
+**Pipeline Security:**
+
+- Dependency scanning (npm audit, Snyk)
+- SAST (Static Application Security Testing)
+- Secret scanning
+- License compliance checking
+
+**Deployment Security:**
+
+- Signed commits
+- Approval workflows for production
+- Audit logs
+- Role-based access control (RBAC)
+
+#### Performance Optimization by Environment
+
+**Development:**
+
+- No optimization (faster builds)
+- Source maps enabled
+- Hot module replacement
+
+**Staging:**
+
+- Full optimization
+- Source maps for debugging
+- Performance profiling
+
+**Production:**
+
+- Maximum optimization
+- Tree shaking
+- Code splitting
+- Asset compression (Gzip, Brotli)
+- Image optimization
+- CDN distribution
+- No source maps (or upload to error tracking service only)
 
 ### 23. Accessibility (A11y)
 

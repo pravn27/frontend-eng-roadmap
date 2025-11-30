@@ -526,6 +526,206 @@ graph LR
 
 ---
 
+## 🚀 CI/CD & Deployment Pipeline
+
+```mermaid
+flowchart TB
+    subgraph "Developer Workflow"
+        Dev[Developer Writes Code] --> LocalTest[Local Testing]
+        LocalTest --> Commit[Git Commit]
+        Commit --> Push[Push to Branch]
+    end
+
+    subgraph "CI Pipeline - Automated Testing"
+        Push --> CI{CI Trigger}
+        CI --> Install[Install Dependencies]
+        Install --> Lint[Lint Code]
+        Lint --> TypeCheck[Type Check]
+        TypeCheck --> UnitTest[Unit Tests]
+        UnitTest --> Build[Build Application]
+        Build --> IntTest[Integration Tests]
+        IntTest --> E2E[E2E Tests]
+        E2E --> Security[Security Scan]
+    end
+
+    subgraph "Development Environment"
+        Security -->|develop branch| DevDeploy[Deploy to Dev]
+        DevDeploy --> DevServer[Dev Server]
+        DevServer --> DevTest[Developer Testing]
+        DevTest --> DevMonitor[Basic Monitoring]
+    end
+
+    subgraph "Staging Environment"
+        Security -->|staging branch| StageDeploy[Deploy to Staging]
+        StageDeploy --> StageServer[Staging Server]
+        StageServer --> QATest[QA Testing]
+        QATest --> UAT[User Acceptance Testing]
+        UAT --> PerfTest[Performance Testing]
+        PerfTest --> StageMonitor[Full Monitoring]
+        StageMonitor --> Approval{QA Approval}
+    end
+
+    subgraph "Production Environment"
+        Approval -->|Approved| ProdTag[Create Release Tag]
+        Security -->|main/tag| ProdApproval{Manual Approval}
+        ProdTag --> ProdApproval
+        ProdApproval -->|Approved| CanaryDeploy[Canary Deployment]
+        CanaryDeploy --> CanaryMonitor[Monitor Canary]
+        CanaryMonitor --> HealthCheck{Health Check Pass}
+        HealthCheck -->|Pass| BlueGreen[Blue-Green Switch]
+        HealthCheck -->|Fail| Rollback1[Auto Rollback]
+        BlueGreen --> FullDeploy[Full Production Deploy]
+        FullDeploy --> ProdMonitor[Production Monitoring]
+        ProdMonitor --> AlertCheck{Errors Detected}
+        AlertCheck -->|Critical Issues| Rollback2[Manual Rollback]
+        AlertCheck -->|All Good| Success[✅ Deployment Success]
+    end
+
+    Approval -->|Rejected| DevFeedback[Feedback to Dev]
+    DevFeedback --> Dev
+
+    style Dev fill:#E5F5FF
+    style DevServer fill:#FFE5CC
+    style StageServer fill:#FFF5CC
+    style FullDeploy fill:#90EE90
+    style Success fill:#FFD700
+    style Rollback1 fill:#FFB6C1
+    style Rollback2 fill:#FFB6C1
+```
+
+---
+
+## 🌍 Environment Configuration Overview
+
+```mermaid
+graph TB
+    subgraph "Development Environment"
+        DevConfig[Configuration]
+        DevConfig --> DevAPI[API: dev-api.example.com]
+        DevConfig --> DevDB[DB: Development]
+        DevConfig --> DevDebug[Debug: Enabled]
+        DevConfig --> DevLog[Logging: Verbose]
+        DevConfig --> DevHMR[HMR: Enabled]
+        DevConfig --> DevMock[Mocks: Enabled]
+    end
+
+    subgraph "Staging Environment"
+        StageConfig[Configuration]
+        StageConfig --> StageAPI[API: staging-api.example.com]
+        StageConfig --> StageDB[DB: Staging]
+        StageConfig --> StageDebug[Debug: Disabled]
+        StageConfig --> StageLog[Logging: Warn/Error]
+        StageConfig --> StageCDN[CDN: Short TTL]
+        StageConfig --> StageAnalytics[Analytics: Enabled]
+    end
+
+    subgraph "Production Environment"
+        ProdConfig[Configuration]
+        ProdConfig --> ProdAPI[API: api.example.com]
+        ProdConfig --> ProdDB[DB: Production]
+        ProdConfig --> ProdDebug[Debug: Disabled]
+        ProdConfig --> ProdLog[Logging: Error Only]
+        ProdConfig --> ProdCDN[CDN: Aggressive Cache]
+        ProdConfig --> ProdAnalytics[Analytics: Full]
+        ProdConfig --> ProdMonitor[RUM: Enabled]
+        ProdConfig --> ProdSecurity[Security: Hardened]
+    end
+
+    style "Development Environment" fill:#E5F5FF
+    style "Staging Environment" fill:#FFF5CC
+    style "Production Environment" fill:#E5FFE5
+```
+
+---
+
+## 🔄 Deployment Strategies Comparison
+
+```mermaid
+graph LR
+    subgraph "Rolling Deployment"
+        R1[Server 1] -->|Update| R2[Server 2]
+        R2 -->|Update| R3[Server 3]
+        R3 -->|Update| R4[Server 4]
+    end
+
+    subgraph "Blue-Green Deployment"
+        BG1[Blue Environment<br/>Current Production]
+        BG2[Green Environment<br/>New Version]
+        BG1 -.->|Switch Traffic| BG2
+        BG2 -.->|Rollback if needed| BG1
+    end
+
+    subgraph "Canary Deployment"
+        C1[Main Servers<br/>95% Traffic]
+        C2[Canary Server<br/>5% Traffic]
+        C2 -->|Monitor & Validate| C3[Gradual Rollout]
+        C3 --> C4[100% Traffic]
+    end
+
+    subgraph "Feature Flags"
+        FF1[Code Deployed] --> FF2[Feature OFF]
+        FF2 -->|Toggle| FF3[Feature ON - 10%]
+        FF3 -->|Toggle| FF4[Feature ON - 50%]
+        FF4 -->|Toggle| FF5[Feature ON - 100%]
+    end
+
+    style "Rolling Deployment" fill:#E5F5FF
+    style "Blue-Green Deployment" fill:#E5FFE5
+    style "Canary Deployment" fill:#FFF5E5
+    style "Feature Flags" fill:#FFE5FF
+```
+
+---
+
+## 📊 Monitoring & Alerting Flow
+
+```mermaid
+flowchart TB
+    App[Frontend Application] --> Metrics[Collect Metrics]
+
+    Metrics --> Performance[Performance Metrics]
+    Metrics --> Errors[Error Tracking]
+    Metrics --> Analytics[User Analytics]
+    Metrics --> Logs[Application Logs]
+
+    Performance --> WebVitals[Web Vitals<br/>LCP, FID, CLS]
+    Performance --> LoadTime[Page Load Time]
+    Performance --> BundleSize[Bundle Size]
+
+    Errors --> ErrorService[Error Tracking Service<br/>Sentry, Rollbar]
+    ErrorService --> ErrorAlert{Severity Check}
+    ErrorAlert -->|Critical| PagerDuty[Alert Team]
+    ErrorAlert -->|Warning| ErrorDash[Dashboard]
+
+    Analytics --> UserBehavior[User Behavior]
+    Analytics --> Conversions[Conversions]
+    Analytics --> ABTest[A/B Test Results]
+
+    Logs --> LogAgg[Log Aggregation<br/>DataDog, Splunk]
+    LogAgg --> LogAnalysis[Log Analysis]
+    LogAnalysis --> Anomaly{Anomaly Detected}
+    Anomaly -->|Yes| Investigation[Investigate]
+    Anomaly -->|No| Store[Store Logs]
+
+    WebVitals --> Dashboard[Monitoring Dashboard]
+    LoadTime --> Dashboard
+    BundleSize --> Dashboard
+    ErrorDash --> Dashboard
+    UserBehavior --> Dashboard
+    LogAnalysis --> Dashboard
+
+    Dashboard --> Team[Development Team]
+    PagerDuty --> Team
+    Investigation --> Team
+
+    style App fill:#E5F5FF
+    style Dashboard fill:#FFD700
+    style PagerDuty fill:#FFB6C1
+    style Team fill:#90EE90
+```
+
+---
+
 ## 💡 How to Use This Mind Map
 
 1. **Start from the center**: Understand the big picture of what a Senior Frontend Engineer/Architect needs to know

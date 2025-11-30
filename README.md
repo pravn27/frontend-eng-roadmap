@@ -15,11 +15,34 @@ This repository contains:
    - Self-assessment checklist
 
 2. **[MINDMAP.md](./MINDMAP.md)** - Visual representations including:
+
    - Interactive mind map
    - Learning progression flow
    - Skills by level diagram
    - Interview preparation flow
+   - **CI/CD & Deployment pipeline diagrams** ⭐
+   - **Environment configuration overview** ⭐
+   - **Deployment strategies comparison** ⭐
+   - **Monitoring & alerting flow** ⭐
    - Technology stack overview
+
+3. **[DEVOPS_DEPLOYMENT_GUIDE.md](./DEVOPS_DEPLOYMENT_GUIDE.md)** - Comprehensive DevOps guide ⭐:
+
+   - Environment configurations (Dev, Staging, Production)
+   - Complete CI/CD pipeline examples
+   - Deployment strategies (Rolling, Blue-Green, Canary, Feature Flags)
+   - Docker setup for frontend
+   - Monitoring & observability
+   - Security best practices
+   - Troubleshooting & rollback procedures
+   - Interview questions with answers
+
+4. **[GETTING_STARTED.md](./GETTING_STARTED.md)** - Your roadmap navigation guide:
+   - Choose your learning path (Beginner → Senior → Architect)
+   - Reading order by topic
+   - Self-assessment checklist
+   - Progress tracking
+   - Study tips and pro tips
 
 ## 🎯 Quick Start
 
@@ -30,6 +53,7 @@ This repository contains:
 3. Follow the 24-week study plan
 4. Build portfolio projects
 5. Practice system design questions
+6. **Study [DevOps & Deployment Guide](./DEVOPS_DEPLOYMENT_GUIDE.md)** ⭐
 
 ### For Role Excellence
 
@@ -38,6 +62,7 @@ This repository contains:
 3. Contribute to open source projects
 4. Mentor junior developers
 5. Stay updated with emerging technologies
+6. **Master CI/CD pipelines and deployment strategies** ⭐
 
 ## 📊 30 Major Modules Covered
 
@@ -73,7 +98,7 @@ This repository contains:
 ### Senior/Architect Skills (Level 4)
 
 21. System Design - Scalable Architecture
-22. CI/CD & DevOps - Docker, Pipelines
+22. **CI/CD & DevOps** - Docker, Pipelines, Dev/Staging/Prod Environments ⭐
 23. Accessibility - WCAG, Screen Readers
 24. Internationalization - i18n, Localization
 25. Mobile & Cross-Platform - React Native, PWA
@@ -92,6 +117,10 @@ The [MINDMAP.md](./MINDMAP.md) file contains several Mermaid diagrams:
 - **Skills by Level**: Junior → Mid → Senior → Architect
 - **Interview Prep Flow**: Step-by-step preparation guide
 - **Architecture Layers**: How to structure applications
+- **CI/CD Pipeline**: Complete deployment workflow ⭐
+- **Environment Setup**: Dev, Staging, Production configurations ⭐
+- **Deployment Strategies**: Rolling, Blue-Green, Canary, Feature Flags ⭐
+- **Monitoring Flow**: Error tracking, metrics, and alerting ⭐
 
 ## 📈 Learning Path Timeline
 
